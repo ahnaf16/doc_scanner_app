@@ -14,7 +14,15 @@ class DocumentRepo {
 
   final Box<DocumentFile> box;
 
-  List<DocumentFile> getAll() => box.values.toList();
+  List<DocumentFile> getAll() {
+    final list = box.values.toList();
+    list.sort((a, b) {
+      if (a.isFavorite != b.isFavorite) return b.isFavorite ? 1 : -1;
+
+      return b.createdAt.compareTo(a.createdAt);
+    });
+    return list;
+  }
 
   Future<void> save(DocumentFile doc) async {
     if (!box.containsKey(doc.id)) {

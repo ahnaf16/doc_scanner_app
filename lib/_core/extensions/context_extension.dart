@@ -1,22 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 extension RouteEx on BuildContext {
-  GoRouter get route => GoRouter.of(this);
-  GoRouterState get routeState => GoRouterState.of(this);
-
-  T? tryGetExtra<T>() {
-    if (routeState.extra case final T t) return t;
-    return null;
-  }
-
-  Map<String, String> get pathParams => routeState.pathParameters;
-  String? param(String key) => pathParams[key];
-  Map<String, String> get queryParams => routeState.uri.queryParameters;
-
-  String? query(String key) => queryParams[key];
-
   void nPop<T extends Object?>([T? result]) => Navigator.of(this).pop(result);
 
   Future<T?> nPush<T extends Object?>(Widget page, {bool? fullScreen}) {

@@ -6,4 +6,3 @@ export '_core/_core.dart';
 export '_widgets/_widgets.dart';
 export 'locator.dart';
 export 'models/models.dart';
-export 'routes/routes.dart';

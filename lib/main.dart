@@ -32,6 +32,7 @@ class _APP extends StatelessWidget {
   }
 }
 
+/// Show snackbar message
 void showSM(String msg) {
   smKey.currentState?.showSnackBar(SnackBar(content: Text(msg)));
 }

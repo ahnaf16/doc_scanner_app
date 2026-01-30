@@ -22,35 +22,68 @@ class DocActionSheet extends HookConsumerWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: .start,
           children: [
-            Text('Document Actions', style: context.text.bodyLarge?.semiBold),
-            Container(
-              height: 3,
-              width: 150,
-              margin: const EdgeInsets.only(bottom: 16, top: 4),
-              decoration: BoxDecoration(color: context.colors.primary.op5, borderRadius: BorderRadius.circular(10)),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text('Document Details', style: context.text.titleMedium),
+                      Container(
+                        height: 3,
+                        width: 140,
+                        margin: const EdgeInsets.only(bottom: 16),
+                        decoration: BoxDecoration(
+                          color: context.colors.primary.op5,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton.filled(
+                  onPressed: () {
+                    docCtrl.toggleFavorite(doc);
+                    context.nPop();
+                  },
+                  icon: Icon(doc.isFavorite ? Icons.star_rounded : Icons.star_border_rounded),
+                ),
+              ],
+            ),
+            _Tile(icon: Icons.label_outline_rounded, title: 'File Name', value: doc.name),
+            const Gap(6),
+            _Tile(icon: Icons.folder_outlined, title: 'File path', value: doc.path),
+            const Gap(6),
+            _Tile(icon: Icons.file_copy_outlined, title: 'File type', value: doc.type),
+            const Gap(6),
+            _Tile(icon: Icons.storage_rounded, title: 'File Size', value: doc.size.formatBytes()),
+            const Gap(6),
+            _Tile(
+              icon: Icons.schedule_rounded,
+              title: 'Created at',
+              value: doc.createdAt.formatDate('dd-MM-yyyy hh:mm a'),
             ),
 
-            SizedBox(
-              width: context.width,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  backgroundColor: context.colors.primary.op3,
-                  foregroundColor: context.colors.primary,
-                ),
-                onPressed: () {
-                  context.nPop();
-                  context.nPush(PdfViewerPage(doc: doc));
-                },
-                icon: const Icon(Icons.remove_red_eye_rounded),
-                label: const Text('View'),
-              ),
-            ),
-            const Gap(4),
+            const Gap(12),
+
             Row(
               spacing: 8,
               children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: () {
+                      context.nPop();
+                      context.nPush(PdfViewerPage(doc: doc));
+                    },
+                    icon: const Icon(Icons.remove_red_eye_rounded),
+                    label: const Text('View'),
+                  ),
+                ),
                 Expanded(
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
@@ -74,53 +107,64 @@ class DocActionSheet extends HookConsumerWidget {
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      backgroundColor: context.colors.tertiary.op2,
-                      foregroundColor: context.colors.tertiary,
+                      backgroundColor: context.colors.error.op2,
+                      foregroundColor: context.colors.error,
                     ),
                     onPressed: () {
-                      docCtrl.toggleFavorite(doc);
-                      context.nPop();
+                      Navigator.of(context).push(
+                        StupidSimpleSheetRoute(
+                          originateAboveBottomViewInset: true,
+                          child: ActionConfirmSheet(
+                            title: 'Delete Document?',
+                            content: 'Are you sure you want to delete this document?',
+                            cancelText: 'Delete',
+                            confirmText: 'Cancel',
+                            onCancel: () {
+                              docCtrl.delete(doc);
+                              context.nPop();
+                            },
+                          ),
+                        ),
+                      );
                     },
-                    icon: const Icon(Icons.star_rounded),
-                    label: const Text('Make Favorite'),
+                    icon: const Icon(Icons.delete_rounded),
+                    label: const Text('Delete'),
                   ),
                 ),
               ],
             ),
-            const Gap(4),
-            SizedBox(
-              width: context.width,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  backgroundColor: context.colors.error.op2,
-                  foregroundColor: context.colors.error,
-                ),
-                onPressed: () {
-                  Navigator.of(context).push(
-                    StupidSimpleSheetRoute(
-                      originateAboveBottomViewInset: true,
-                      child: ActionConfirmSheet(
-                        title: 'Delete Document?',
-                        content: 'Are you sure you want to delete this document?',
-                        cancelText: 'Delete',
-                        confirmText: 'Cancel',
-                        onCancel: () {
-                          docCtrl.delete(doc);
-                          context.nPop();
-                        },
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.delete_rounded),
-                label: const Text('Delete'),
-              ),
-            ),
+
             const Gap(12),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.icon, required this.title, required this.value});
+
+  final IconData icon;
+  final String title;
+  final String value;
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: .start,
+      spacing: 8,
+      children: [
+        Icon(icon, size: 15),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              text: '$title: ',
+              children: [TextSpan(text: value, style: context.text.bodyMedium)],
+            ),
+            style: context.text.bodyMedium?.bold.textHeight(1),
+          ),
+        ),
+      ],
     );
   }
 }

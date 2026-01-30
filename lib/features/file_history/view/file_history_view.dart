@@ -39,30 +39,24 @@ class FileHistoryView extends HookConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: searchCtrl,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        hintText: 'Search',
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        suffixIcon: IconButton(
-                          onPressed: () {
-                            if (searchCtrl.text.isNotEmpty) {
-                              docCtrl.reload();
-                              searchCtrl.clear();
-                            }
-                          },
-                          icon: const Icon(Icons.close_rounded),
-                        ),
-                      ),
-                      onChanged: (v) => de.run(() => docCtrl.search(v)),
-                    ),
+              child: TextField(
+                controller: searchCtrl,
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: 'Search',
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  suffixIcon: IconButton(
+                    onPressed: () {
+                      if (searchCtrl.text.isNotEmpty) {
+                        docCtrl.reload();
+                        searchCtrl.clear();
+                      }
+                    },
+                    icon: const Icon(Icons.close_rounded),
                   ),
-                ],
+                ),
+                onChanged: (v) => de.run(() => docCtrl.search(v)),
               ),
             ),
 
@@ -86,6 +80,8 @@ class FileHistoryView extends HookConsumerWidget {
               Expanded(
                 child: Refresher(
                   onRefresh: () async => docCtrl.reload(),
+                  // Because ListView already lazy loads the contents, and Hive currently does not support pagination,
+                  // no pagination has been added here.
                   child: ListView.separated(
                     itemCount: documents.length,
                     separatorBuilder: (_, _) => const Gap(12),
@@ -102,7 +98,7 @@ class FileHistoryView extends HookConsumerWidget {
                           );
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             color: context.colors.surfaceContainerHigh,
@@ -154,7 +150,7 @@ class FileHistoryView extends HookConsumerWidget {
       showSM(error.message);
       log(error.message, error: error, stackTrace: s);
     } catch (error, s) {
-      showSM('Scan Failed');
+      showSM('Scanning Failed');
       log('Scan Failed', error: error, stackTrace: s);
     }
   }
